@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import * as c from '../controllers/orderController.js';
+import { protect, adminOnly } from '../middleware/auth.js';
+const r = Router();
+r.use(protect);
+r.post('/', c.createOrder);
+r.get('/mine', c.getMyOrders);
+r.get('/admin/all', adminOnly, c.listOrdersAdmin);
+r.get('/admin/stats', adminOnly, c.getStats);
+r.put('/admin/:id/status', adminOnly, c.updateOrderStatus);
+r.get('/:id', c.getOrderById);
+r.post('/:id/cancel', c.cancelMyOrder);
+export default r;

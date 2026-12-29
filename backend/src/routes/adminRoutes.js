@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import * as c from '../controllers/adminController.js';
+import * as coupons from '../controllers/couponController.js';
+import { protect, adminOnly } from '../middleware/auth.js';
+const r = Router();
+r.use(protect, adminOnly);
+r.get('/customers', c.listCustomers);
+r.put('/customers/:id/toggle-active', c.toggleCustomerActive);
+r.get('/sales-report', c.salesReport);
+r.post('/coupons', coupons.createCoupon);
+r.get('/coupons', coupons.listCoupons);
+r.put('/coupons/:id', coupons.updateCoupon);
+r.delete('/coupons/:id', coupons.deleteCoupon);
+export default r;

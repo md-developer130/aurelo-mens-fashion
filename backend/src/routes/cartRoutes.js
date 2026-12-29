@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import * as c from '../controllers/cartController.js';
+import { protect } from '../middleware/auth.js';
+const r = Router();
+r.use(protect);
+r.get('/', c.getCart);
+r.post('/sync', c.syncCart);
+r.post('/items', c.addItem);
+r.put('/items/:itemId', c.updateItem);
+r.delete('/items/:itemId', c.removeItem);
+r.delete('/', c.clearCart);
+export default r;

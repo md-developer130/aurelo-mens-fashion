@@ -45,16 +45,16 @@ const isProductRead = (p) => /^\/api\/products(\/[^/?#]+)?\/?(\?.*)?$/.test(p);
 
 export const api = {
   get: async (p) => {
-    if (!STATIC_PREVIEW || !isProductRead(p)) return request(p);
-    try {
-      return await request(p);
-    } catch {
+    // No API URL configured (static preview): don't call the static host's
+    // /api/* at all — it can only 404 (or serve SPA HTML with a 200).
+    if (STATIC_PREVIEW && isProductRead(p)) {
       const fallback = resolveFallbackProductGet(p);
       if (fallback) return fallback;
       const err = new Error('Product not found');
       err.status = 404; err.data = {};
       throw err;
     }
+    return request(p);
   },
   post: (p, body) => request(p, { method: 'POST', body: body instanceof FormData ? body : JSON.stringify(body || {}) }),
   put: (p, body) => request(p, { method: 'PUT', body: body instanceof FormData ? body : JSON.stringify(body || {}) }),

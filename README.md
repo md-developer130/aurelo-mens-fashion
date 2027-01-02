@@ -143,8 +143,23 @@ Note: if `MONGODB_URI` is set but Atlas is unreachable, the backend now **exits 
 
 ## Deploy
 
-- **Backend:** Render / Railway / Fly.io — set env vars above (`NODE_ENV=production`, Atlas `MONGODB_URI`, real Razorpay **live** keys when ready, `CLIENT_URL=https://your-frontend…`). Start command: `npm start`. Uploaded images live in `backend/uploads` — for a multi-instance deploy prefer S3/Cloudinary URLs pasted in the admin form (image URL field) until object storage is wired.
-- **Frontend:** `npm run build` → deploy `frontend/dist` to Netlify/Vercel/your host, with `VITE_API_URL` pointing at the API. SPA rewrites: everything → `index.html`.
+> Pushing code to GitHub does **not** by itself publish a website — the repo page always shows the code + this README. A host has to *build and serve* the app (below). AURELO is full-stack, so it needs **two** deploys: the static frontend and the Node API.
+
+### Frontend on GitHub Pages (visual preview, free)
+
+The workflow in `.github/workflows/deploy-frontend.yml` builds `frontend/` and publishes it on every push to `main`:
+
+1. On GitHub, open this repo → **Settings → Pages → Build and deployment → Source: GitHub Actions** (one-time).
+2. Push to `main`; watch the **Actions** tab until “Deploy frontend to GitHub Pages” finishes.
+3. Your site is live at `https://md-developer130.github.io/aurelo-mens-fashion/`. (The repo page at `github.com/md-developer130/aurelo-mens-fashion` will still show this README — that's the code view, not the website.)
+
+**Limitation:** GitHub Pages serves static files only — it cannot run `backend/` (products, login, cart sync, checkout, payments all call the API). The pages/layout render, but API-backed features stay empty until the backend below is deployed and `VITE_API_URL` is set.
+
+### Full working store (frontend + backend + database)
+
+- **Backend:** Render / Railway / Fly.io — set env vars above (`NODE_ENV=production`, Atlas `MONGODB_URI`, real Razorpay **live** keys when ready, `CLIENT_URL=https://your-frontend…`). Start command: `npm start`. Or use the included Render Blueprint (`render.yaml` at the repo root): Render → New → Blueprint → this repo. Uploaded images live in `backend/uploads` — for a multi-instance deploy prefer S3/Cloudinary URLs pasted in the admin form (image URL field) until object storage is wired.
+- **Connect frontend → backend:** set `VITE_API_URL=https://your-api.example.com` — for GitHub Pages that's repo **Settings → Secrets and variables → Actions → Variables**, then re-run the workflow; for Vercel/Netlify set it in the project’s environment variables and redeploy.
+- **Frontend:** `npm run build` → deploy `frontend/dist` to Netlify/Vercel/your host, with `VITE_API_URL` pointing at the API. SPA rewrites: everything → `index.html`. (On Vercel/Netlify leave `VITE_BASE` unset — it defaults to `/`; only GitHub Pages needs the `/aurelo-mens-fashion/` base, which its workflow sets automatically.)
 - **Database:** MongoDB Atlas free tier is plenty to start.
 
 ## Notes & security

@@ -24,7 +24,8 @@ function Toasts() {
 export default function App() {
   return (
     <StoreProvider>
-      <BrowserRouter>
+      {/* basename = Vite base: '/' locally/on Vercel, '/aurelo-mens-fashion/' on GitHub Pages */}
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />

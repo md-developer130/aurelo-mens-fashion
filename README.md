@@ -153,7 +153,7 @@ The workflow in `.github/workflows/deploy-frontend.yml` builds `frontend/` and p
 2. Push to `main`; watch the **Actions** tab until “Deploy frontend to GitHub Pages” finishes.
 3. Your site is live at `https://md-developer130.github.io/aurelo-mens-fashion/`. (The repo page at `github.com/md-developer130/aurelo-mens-fashion` will still show this README — that's the code view, not the website.)
 
-**Limitation:** GitHub Pages serves static files only — it cannot run `backend/` (products, login, cart sync, checkout, payments all call the API). The pages/layout render, but API-backed features stay empty until the backend below is deployed and `VITE_API_URL` is set.
+**Limitation:** GitHub Pages serves static files only — it cannot run `backend/`. While `VITE_API_URL` is unset, a production build falls back to a bundled copy of the seed catalogue (`frontend/src/data/fallbackProducts.js`) for product reads, so Home/Shop/Product/Wishlist browse correctly — but accounts, checkout, orders and payments call the real API and report that the backend is not deployed yet. Deploy the backend below, set `VITE_API_URL`, and re-run the workflow: the fallback is then bypassed automatically. (If you switch the Pages source, re-run the workflow afterwards — switching alone does not redeploy.)
 
 ### Full working store (frontend + backend + database)
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../api/client.js';
+import { api, STATIC_PREVIEW } from '../api/client.js';
 import ProductCard from '../components/ProductCard.jsx';
 import { Seo, Spinner, imgFallback } from '../components/ui.jsx';
 import { useStore } from '../context/StoreContext.jsx';
@@ -31,7 +31,7 @@ export default function Home() {
           api.get('/api/products?sort=best-selling&limit=4'),
         ]);
         setFeatured(a.products); setBest(b.products);
-      } catch (e) { setError('Could not load products. Is the backend running on port 5000?'); }
+      } catch (e) { setError(STATIC_PREVIEW ? 'Could not load products. Please try again.' : 'Could not load products. Is the backend running on port 5000?'); }
       finally { setLoading(false); }
     })();
   }, []);

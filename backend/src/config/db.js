@@ -8,6 +8,12 @@ export async function connectDB() {
   const uri = (process.env.MONGODB_URI || '').trim().replace(/^["']|["']$/g, '');
 
   if (!uri) {
+    // Production containers (Cloud Run/Docker) must use Atlas: the in-memory
+    // fallback is local-dev only, is excluded from the production image, and
+    // would lose all data on restart anyway.
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('MONGODB_URI is required in production (set it as a Cloud Run secret / host env var — see DEPLOY.md). The in-memory MongoDB fallback is for local development only.');
+    }
     // No Atlas URI configured → local-dev in-memory MongoDB (data resets on restart)
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create();

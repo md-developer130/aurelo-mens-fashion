@@ -57,6 +57,7 @@ connectDB()
         await seedDatabase();
       }
     } catch (e) { console.error('Auto-seed skipped:', e.message); }
-    app.listen(PORT, () => console.log(`🚀 AURELO API running on http://localhost:${PORT}`));
+    // Bind 0.0.0.0 explicitly: required inside containers (Cloud Run/Docker).
+    app.listen(PORT, '0.0.0.0', () => console.log(`🚀 AURELO API running on 0.0.0.0:${PORT}`));
   })
   .catch(err => { console.error('Failed to start:', err); process.exit(1); });

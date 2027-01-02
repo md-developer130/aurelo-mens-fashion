@@ -145,6 +145,10 @@ Note: if `MONGODB_URI` is set but Atlas is unreachable, the backend now **exits 
 
 > Pushing code to GitHub does **not** by itself publish a website — the repo page always shows the code + this README. A host has to *build and serve* the app (below). AURELO is full-stack, so it needs **two** deploys: the static frontend and the Node API.
 
+### Recommended (outside GitHub): Cloudflare Pages + Google Cloud Run
+
+Full step-by-step in **[DEPLOY.md](DEPLOY.md)**: backend (`backend/Dockerfile`) to Cloud Run `asia-south1` with Atlas + Secret Manager env vars first, then the Vite frontend to Cloudflare Pages (`frontend/` root, build `npm run build`, output `dist`, `VITE_API_URL` = the Cloud Run URL, **no** `VITE_BASE`). Free subdomains (`*.pages.dev` / `*.run.app`) work without a custom domain.
+
 ### Frontend on GitHub Pages (visual preview, free)
 
 The workflow in `.github/workflows/deploy-frontend.yml` builds `frontend/` and publishes it on every push to `main`:

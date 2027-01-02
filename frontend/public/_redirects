@@ -1,0 +1,4 @@
+# SPA fallback for Cloudflare Pages (and Netlify): serve index.html for
+# client-side routes like /shop and /product/:id on refresh/deep-link.
+# Harmless on GitHub Pages (ignored there; the workflow copies 404.html).
+/*    /index.html   200

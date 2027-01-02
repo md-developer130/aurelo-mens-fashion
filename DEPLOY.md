@@ -129,6 +129,55 @@ gcloud run services update aurelo-api --region asia-south1 \
    (`SEED_CUSTOMER_EMAIL` / `SEED_CUSTOMER_PASSWORD`), place a COD test order.
 4. Admin at `/admin` with the seed admin account.
 
+## 6. Your own domain (optional, after Steps 1–5 work)
+
+Frontend on your domain is easy; backend on your domain is optional
+(the `*.run.app` URL works perfectly as-is). Do this only after the
+`*.pages.dev` site works end-to-end.
+
+**Prerequisite:** the domain's DNS must be on Cloudflare. If you bought the
+domain elsewhere (GoDaddy/Namecheap/Cloudflare Registrar/…): Cloudflare
+dashboard → **Add a domain** → Free plan → copy the two Cloudflare
+nameservers → at your registrar replace the nameservers with them → wait
+until the zone shows **Active** (minutes to a few hours). If the domain is
+already a Cloudflare zone, skip this.
+
+**Frontend custom domain:**
+
+1. Cloudflare → **Workers & Pages → your project → Custom domains →
+   Set up a custom domain** → enter `yourdomain.com` → **Activate domain**
+   (Cloudflare creates the DNS record + HTTPS certificate automatically).
+2. Repeat for `www.yourdomain.com` if you want it too.
+3. Tell the backend to allow the new origin(s) — no frontend rebuild needed:
+
+   ```bash
+   gcloud run services update aurelo-api --region asia-south1 \
+     --update-env-vars 'CLIENT_URL=https://yourdomain.com,https://www.yourdomain.com,https://<your-project>.pages.dev'
+   ```
+
+   (Comma-separated list, no trailing slashes. Pick one canonical host —
+   apex or `www` — and redirect the other to it under Cloudflare
+   **Rules → Redirect Rules** if you want a single public URL.)
+
+**Backend custom domain (optional — `api.yourdomain.com`):**
+
+1. Google Cloud console → **Cloud Run → `aurelo-api` → Custom domains →
+   Add a mapping** → `api.yourdomain.com`. If Google asks you to verify
+   domain ownership, add the TXT record it shows in Cloudflare **DNS**
+   (name `@`, type `TXT`, Google's `google-site-verification=…` value) and
+   wait for verification.
+2. In Cloudflare **DNS**, add: type `CNAME`, name `api`, target
+   `ghs.googlehosted.com`, proxy status **DNS only (grey cloud OFF)** —
+   leaving the orange proxy on breaks Cloud Run's certificate/host routing.
+3. Wait until the mapping shows ready / certificate provisioned
+   (minutes to hours), then verify: `curl https://api.yourdomain.com/api/health`.
+4. Only now switch the frontend: Cloudflare Pages env
+   `VITE_API_URL=https://api.yourdomain.com` and **redeploy the frontend**
+   (the variable is baked in at build time).
+
+If anything in this step misbehaves, reverting is safe: keep using the
+`*.pages.dev` + `*.run.app` URLs from Steps 2–5.
+
 ## Updating later
 
 - Frontend: every push to `main` auto-rebuilds on Cloudflare Pages.
